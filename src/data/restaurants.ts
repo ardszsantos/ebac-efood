@@ -1,5 +1,7 @@
 import { food1, food2, pizza } from '../assets'
 
+
+//Tipos para facilitar o uso da API
 export interface Product {
     id: number
     img: string
