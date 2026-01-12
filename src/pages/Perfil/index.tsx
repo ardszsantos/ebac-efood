@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { getRestaurantById } from '../../data/restaurants'
-import type { Product } from '../../data/restaurants'
+import { fetchRestaurantById, type Product, type Restaurant } from '../../services/api'
 import { Header } from '../../components/Header'
 import { Footer } from '../../components/Footer'
 import { ProductCard } from '../../components/ProductCard'
@@ -10,8 +9,35 @@ import * as S from './styles'
 
 const Perfil = () => {
     const { id } = useParams()
-    const restaurant = getRestaurantById(Number(id))
+    const [restaurant, setRestaurant] = useState<Restaurant | null>(null)
+    const [loading, setLoading] = useState(true)
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+
+    useEffect(() => {
+        const loadRestaurant = async () => {
+            try {
+                const data = await fetchRestaurantById(Number(id))
+                setRestaurant(data || null)
+            } catch (error) {
+                console.error('Erro ao carregar restaurante:', error)
+            } finally {
+                setLoading(false)
+            }
+        }
+        loadRestaurant()
+    }, [id])
+
+    if (loading) {
+        return (
+            <>
+                <S.HeaderBackground>
+                    <Header showRestaurantLink />
+                </S.HeaderBackground>
+                <S.LoadingContainer>Carregando...</S.LoadingContainer>
+                <Footer />
+            </>
+        )
+    }
 
     if (!restaurant) {
         return <div>Restaurante não encontrado</div>

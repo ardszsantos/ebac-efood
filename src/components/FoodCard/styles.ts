@@ -15,6 +15,8 @@ export const ImageContainer = styled.div`
 export const CardImage = styled.img`
     display: block;
     width: 100%;
+    height: 217px;
+    object-fit: cover;
 `
 
 export const TagsContainer = styled.div`

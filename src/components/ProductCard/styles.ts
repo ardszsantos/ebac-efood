@@ -7,7 +7,7 @@ export const Card = styled.div`
 
 export const CardImage = styled.img`
     width: 100%;
-    height: 168px;
+    height: 167px;
     object-fit: cover;
     display: block;
 `

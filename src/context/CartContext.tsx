@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { Product } from '../data/restaurants'
+import type { Product } from '../services/api'
 
 export interface CartItem extends Product {
     quantity: number

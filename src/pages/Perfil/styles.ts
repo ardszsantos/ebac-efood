@@ -54,3 +54,10 @@ export const ProductsList = styled.div`
     grid-template-columns: repeat(3, 1fr);
     gap: 32px;
 `
+
+export const LoadingContainer = styled.div`
+    color: ${({ theme }) => theme.colors.primary};
+    font-size: 18px;
+    text-align: center;
+    padding: 80px 0;
+`

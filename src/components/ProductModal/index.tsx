@@ -1,4 +1,4 @@
-import type { Product } from '../../data/restaurants'
+import type { Product } from '../../services/api'
 import { useCart } from '../../context/CartContext'
 import * as S from './styles'
 

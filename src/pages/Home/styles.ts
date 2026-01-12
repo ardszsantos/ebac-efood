@@ -25,3 +25,10 @@ export const CardsList = styled.div`
     margin-top: 80px;
     margin-bottom: 120px;
 `
+
+export const LoadingText = styled.p`
+    color: ${({ theme }) => theme.colors.primary};
+    font-size: 18px;
+    text-align: center;
+    margin: 80px 0;
+`

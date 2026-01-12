@@ -1,11 +1,27 @@
+import { useEffect, useState } from "react"
 import { FoodCard } from "../../components/FoodCard"
 import { Header } from "../../components/Header"
 import { Footer } from "../../components/Footer"
-import { loadRestaurants } from "../../data/restaurants"
+import { fetchRestaurants, type Restaurant } from "../../services/api"
 import * as S from "./styles"
 
 const Home = () => {
-  const restaurants = loadRestaurants()
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const data = await fetchRestaurants()
+        setRestaurants(data)
+      } catch (error) {
+        console.error('Erro ao carregar restaurantes:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [])
 
   return (
     <>
@@ -16,19 +32,23 @@ const Home = () => {
         </S.Tagline>
       </S.HeroBanner>
       <div className="container">
-        <S.CardsList>
-          {restaurants.map((restaurant) => (
-            <FoodCard
-              key={restaurant.id}
-              id={restaurant.id}
-              img={restaurant.img}
-              title={restaurant.title}
-              description={restaurant.description}
-              rating={restaurant.rating}
-              tags={restaurant.tags}
-            />
-          ))}
-        </S.CardsList>
+        {loading ? (
+          <S.LoadingText>Carregando...</S.LoadingText>
+        ) : (
+          <S.CardsList>
+            {restaurants.map((restaurant) => (
+              <FoodCard
+                key={restaurant.id}
+                id={restaurant.id}
+                img={restaurant.img}
+                title={restaurant.title}
+                description={restaurant.description}
+                rating={restaurant.rating}
+                tags={restaurant.tags}
+              />
+            ))}
+          </S.CardsList>
+        )}
       </div>
       <Footer />
     </>
