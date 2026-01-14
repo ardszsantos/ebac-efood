@@ -1,5 +1,6 @@
 import { logo } from '../../assets'
-import { useCart } from '../../context/CartContext'
+import { useAppSelector, useAppDispatch } from '../../store/hooks'
+import { selectCartItemCount, openCart } from '../../store/cartSlice'
 import * as S from './styles'
 
 interface HeaderProps {
@@ -7,8 +8,12 @@ interface HeaderProps {
 }
 
 export const Header = ({ showRestaurantLink = false }: HeaderProps) => {
-    const { getItemCount, openCart } = useCart()
-    const itemCount = getItemCount()
+    const dispatch = useAppDispatch()
+    const itemCount = useAppSelector(selectCartItemCount)
+
+    const handleOpenCart = () => {
+        dispatch(openCart())
+    }
 
     return (
         <S.HeaderContainer>
@@ -20,7 +25,7 @@ export const Header = ({ showRestaurantLink = false }: HeaderProps) => {
                     <img src={logo} alt="efood" />
                 </S.Logo>
                 {showRestaurantLink && (
-                    <S.CartInfo onClick={openCart}>
+                    <S.CartInfo onClick={handleOpenCart}>
                         {itemCount} produto(s) no carrinho
                     </S.CartInfo>
                 )}

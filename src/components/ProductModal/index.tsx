@@ -1,5 +1,6 @@
 import type { Product } from '../../services/api'
-import { useCart } from '../../context/CartContext'
+import { useAppDispatch } from '../../store/hooks'
+import { addItem } from '../../store/cartSlice'
 import * as S from './styles'
 
 interface ProductModalProps {
@@ -8,10 +9,10 @@ interface ProductModalProps {
 }
 
 export const ProductModal = ({ product, onClose }: ProductModalProps) => {
-    const { addItem } = useCart()
+    const dispatch = useAppDispatch()
 
     const handleAddToCart = () => {
-        addItem(product)
+        dispatch(addItem(product))
         onClose()
     }
 

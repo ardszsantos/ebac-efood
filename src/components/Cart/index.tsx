@@ -1,19 +1,25 @@
 import { useState } from 'react'
-import { useCart } from '../../context/CartContext'
+import { useAppSelector, useAppDispatch } from '../../store/hooks'
+import {
+    selectCartItems,
+    selectIsCartOpen,
+    selectCurrentStep,
+    selectOrderId,
+    selectCartTotal,
+    removeItem,
+    closeCart,
+    setStep,
+    finishOrder
+} from '../../store/cartSlice'
 import * as S from './styles'
 
 export const Cart = () => {
-    const {
-        items,
-        isOpen,
-        currentStep,
-        orderId,
-        removeItem,
-        getTotal,
-        closeCart,
-        setStep,
-        finishOrder
-    } = useCart()
+    const dispatch = useAppDispatch()
+    const items = useAppSelector(selectCartItems)
+    const isOpen = useAppSelector(selectIsCartOpen)
+    const currentStep = useAppSelector(selectCurrentStep)
+    const orderId = useAppSelector(selectOrderId)
+    const total = useAppSelector(selectCartTotal)
 
     const [deliveryInfo, setDeliveryInfo] = useState({
         receiver: '',
@@ -45,14 +51,26 @@ export const Cart = () => {
     }
 
     const handleFinishOrder = () => {
-        finishOrder(deliveryInfo)
+        dispatch(finishOrder())
+    }
+
+    const handleCloseCart = () => {
+        dispatch(closeCart())
+    }
+
+    const handleRemoveItem = (id: number) => {
+        dispatch(removeItem(id))
+    }
+
+    const handleSetStep = (step: 'cart' | 'delivery' | 'payment' | 'confirmation') => {
+        dispatch(setStep(step))
     }
 
     if (!isOpen) return null
 
     return (
         <>
-            <S.Overlay onClick={closeCart} />
+            <S.Overlay onClick={handleCloseCart} />
             <S.SideMenu>
                 {currentStep === 'cart' && (
                     <>
@@ -68,17 +86,17 @@ export const Cart = () => {
                                                 <S.CartItemTitle>{item.title}</S.CartItemTitle>
                                                 <S.CartItemPrice>{formatPrice(item.price)}</S.CartItemPrice>
                                             </S.CartItemInfo>
-                                            <S.RemoveButton onClick={() => removeItem(item.id)}>
-                                                🗑
+                                            <S.RemoveButton onClick={() => handleRemoveItem(item.id)}>
+                                                X
                                             </S.RemoveButton>
                                         </S.CartItem>
                                     ))}
                                 </S.CartItems>
                                 <S.CartTotal>
                                     <span>Valor total</span>
-                                    <span>{formatPrice(getTotal())}</span>
+                                    <span>{formatPrice(total)}</span>
                                 </S.CartTotal>
-                                <S.Button onClick={() => setStep('delivery')}>
+                                <S.Button onClick={() => handleSetStep('delivery')}>
                                     Continuar com a entrega
                                 </S.Button>
                             </>
@@ -90,12 +108,12 @@ export const Cart = () => {
                     <>
                         <S.StepTitle>Entrega</S.StepTitle>
                         <S.Form>
-                            <S.Label>Quem irá receber</S.Label>
+                            <S.Label>Quem ira receber</S.Label>
                             <S.Input
                                 value={deliveryInfo.receiver}
                                 onChange={(e) => handleDeliveryChange('receiver', e.target.value)}
                             />
-                            <S.Label>Endereço</S.Label>
+                            <S.Label>Endereco</S.Label>
                             <S.Input
                                 value={deliveryInfo.address}
                                 onChange={(e) => handleDeliveryChange('address', e.target.value)}
@@ -114,7 +132,7 @@ export const Cart = () => {
                                     />
                                 </S.InputGroup>
                                 <S.InputGroup>
-                                    <S.Label>Número</S.Label>
+                                    <S.Label>Numero</S.Label>
                                     <S.Input
                                         value={deliveryInfo.number}
                                         onChange={(e) => handleDeliveryChange('number', e.target.value)}
@@ -127,10 +145,10 @@ export const Cart = () => {
                                 onChange={(e) => handleDeliveryChange('complement', e.target.value)}
                             />
                         </S.Form>
-                        <S.Button onClick={() => setStep('payment')}>
+                        <S.Button onClick={() => handleSetStep('payment')}>
                             Continuar com o pagamento
                         </S.Button>
-                        <S.ButtonSecondary onClick={() => setStep('cart')}>
+                        <S.ButtonSecondary onClick={() => handleSetStep('cart')}>
                             Voltar para o carrinho
                         </S.ButtonSecondary>
                     </>
@@ -138,16 +156,16 @@ export const Cart = () => {
 
                 {currentStep === 'payment' && (
                     <>
-                        <S.StepTitle>Pagamento - Valor a pagar {formatPrice(getTotal())}</S.StepTitle>
+                        <S.StepTitle>Pagamento - Valor a pagar {formatPrice(total)}</S.StepTitle>
                         <S.Form>
-                            <S.Label>Nome no cartão</S.Label>
+                            <S.Label>Nome no cartao</S.Label>
                             <S.Input
                                 value={paymentInfo.cardName}
                                 onChange={(e) => handlePaymentChange('cardName', e.target.value)}
                             />
                             <S.Row>
                                 <S.InputGroup style={{ flex: 2 }}>
-                                    <S.Label>Número do cartão</S.Label>
+                                    <S.Label>Numero do cartao</S.Label>
                                     <S.Input
                                         value={paymentInfo.cardNumber}
                                         onChange={(e) => handlePaymentChange('cardNumber', e.target.value)}
@@ -163,7 +181,7 @@ export const Cart = () => {
                             </S.Row>
                             <S.Row>
                                 <S.InputGroup>
-                                    <S.Label>Mês de vencimento</S.Label>
+                                    <S.Label>Mes de vencimento</S.Label>
                                     <S.Input
                                         value={paymentInfo.expiryMonth}
                                         onChange={(e) => handlePaymentChange('expiryMonth', e.target.value)}
@@ -181,8 +199,8 @@ export const Cart = () => {
                         <S.Button onClick={handleFinishOrder}>
                             Finalizar pagamento
                         </S.Button>
-                        <S.ButtonSecondary onClick={() => setStep('delivery')}>
-                            Voltar para a edição de endereço
+                        <S.ButtonSecondary onClick={() => handleSetStep('delivery')}>
+                            Voltar para a edicao de endereco
                         </S.ButtonSecondary>
                     </>
                 )}
@@ -191,21 +209,21 @@ export const Cart = () => {
                     <>
                         <S.StepTitle>Pedido realizado - {orderId}</S.StepTitle>
                         <S.ConfirmationText>
-                            Estamos felizes em informar que seu pedido já está em processo de preparação e, em breve, será entregue no endereço fornecido.
+                            Estamos felizes em informar que seu pedido ja esta em processo de preparacao e, em breve, sera entregue no endereco fornecido.
                         </S.ConfirmationText>
                         <S.ConfirmationText>
-                            Gostaríamos de ressaltar que nossos entregadores não estão autorizados a realizar cobranças extras.
+                            Gostariamos de ressaltar que nossos entregadores nao estao autorizados a realizar cobrancas extras.
                         </S.ConfirmationText>
                         <S.ConfirmationText>
-                            Lembre-se da importância de higienizar as mãos após o recebimento do pedido, garantindo assim sua segurança e bem-estar durante a refeição.
+                            Lembre-se da importancia de higienizar as maos apos o recebimento do pedido, garantindo assim sua seguranca e bem-estar durante a refeicao.
                         </S.ConfirmationText>
                         <S.ConfirmationText>
-                            Esperamos que desfrute de uma deliciosa e agradável experiência gastronômica. Bom apetite!
+                            Esperamos que desfrute de uma deliciosa e agradavel experiencia gastronomica. Bom apetite!
                         </S.ConfirmationText>
                         <S.MockDataWarning>
                             Aviso: Este e um ambiente de demonstracao. Todos os dados exibidos sao fictcios e mockados para fins de teste de funcionalidade. Nenhuma informacao foi armazenada e nenhuma verificacao foi realizada em nenhuma etapa do processo.
                         </S.MockDataWarning>
-                        <S.Button onClick={closeCart}>
+                        <S.Button onClick={handleCloseCart}>
                             Concluir
                         </S.Button>
                     </>
