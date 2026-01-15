@@ -156,3 +156,44 @@ export const MockDataWarning = styled.p`
     border-radius: 4px;
     font-style: italic;
 `
+
+export const ErrorMessage = styled.span`
+    font-size: 12px;
+    color: #ffcccc;
+    display: block;
+    margin-top: -4px;
+    margin-bottom: 8px;
+`
+
+export const ErrorAlert = styled.div`
+    background-color: #ff6b6b;
+    color: white;
+    padding: 12px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+`
+
+export const LoaderContainer = styled.div`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 0;
+    gap: 16px;
+
+    p {
+        font-size: 14px;
+    }
+`
+
+export const MaskedInputStyled = styled.input`
+    width: 100%;
+    padding: 8px;
+    border: none;
+    background-color: ${({ theme }) => theme.colors.secondary};
+    color: ${({ theme }) => theme.colors.primary};
+    font-size: 14px;
+    margin-bottom: 8px;
+`

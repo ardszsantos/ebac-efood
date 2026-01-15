@@ -88,3 +88,50 @@ export const fetchRestaurantById = async (id: number): Promise<Restaurant | unde
     const restaurants = await fetchRestaurants()
     return restaurants.find(r => r.id === id)
 }
+
+// Tipos para o checkout
+export interface CheckoutPayload {
+    products: { id: number; price: number }[]
+    delivery: {
+        receiver: string
+        address: {
+            description: string
+            city: string
+            zipCode: string
+            number: number
+            complement: string
+        }
+    }
+    payment: {
+        card: {
+            name: string
+            number: string
+            code: number
+            expires: {
+                month: number
+                year: number
+            }
+        }
+    }
+}
+
+export interface CheckoutResponse {
+    orderId: string
+}
+
+// Enviar pedido para checkout
+export const submitCheckout = async (payload: CheckoutPayload): Promise<CheckoutResponse> => {
+    const response = await fetch('https://api-ebac.vercel.app/api/efood/checkout', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    })
+
+    if (!response.ok) {
+        throw new Error('Erro ao processar pedido')
+    }
+
+    return response.json()
+}
